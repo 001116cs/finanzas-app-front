@@ -22,6 +22,7 @@ import { obtenerUsoIa, type UsoIa } from '@/lib/api/boletas';
 import { ErrorApi } from '@/lib/api/cliente';
 import { mensajeDeError, useApi } from '@/lib/api/usar-api';
 import { cn } from '@/lib/utils';
+import { TextoFormateado } from './texto-formateado';
 import { mensajes } from '@/mensajes/es';
 
 const MAX_PREGUNTA = 1000;
@@ -190,14 +191,14 @@ export function ChatAsistente({
               <li
                 key={m.id}
                 className={cn(
-                  'max-w-[85%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm',
+                  'max-w-[85%] break-words rounded-lg px-3 py-2 text-sm',
                   compacto && 'max-w-[92%] px-2.5 py-1.5',
                   m.rol === 'user'
-                    ? 'ml-auto bg-primary text-primary-foreground'
+                    ? 'ml-auto whitespace-pre-wrap bg-primary text-primary-foreground'
                     : 'mr-auto bg-muted text-foreground',
                 )}
               >
-                {m.contenido}
+                {m.rol === 'assistant' ? <TextoFormateado texto={m.contenido} /> : m.contenido}
               </li>
             ))}
           </ul>
