@@ -22,4 +22,16 @@ describe('decidirRedireccion', () => {
     expect(decidirRedireccion('/salir', true)).toBeNull();
     expect(decidirRedireccion('/salir', false)).toBeNull();
   });
+  it('/recuperar es pública: sin sesión pasa, con sesión va a /', () => {
+    expect(decidirRedireccion('/recuperar', false)).toBeNull();
+    expect(decidirRedireccion('/recuperar', true)).toBe('/');
+  });
+  it('/auth/confirmar pasa siempre, con o sin sesión', () => {
+    expect(decidirRedireccion('/auth/confirmar', true)).toBeNull();
+    expect(decidirRedireccion('/auth/confirmar', false)).toBeNull();
+  });
+  it('/nueva-contrasena es privada: sin sesión va a /login', () => {
+    expect(decidirRedireccion('/nueva-contrasena', false)).toBe('/login');
+    expect(decidirRedireccion('/nueva-contrasena', true)).toBeNull();
+  });
 });

@@ -1,18 +1,50 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { CamposMoneda } from '@/componentes/campos-moneda';
-import { crearPerfil, resolverMoneda } from '@/lib/perfil';
+import { MONEDAS, OTRA, crearPerfil, resolverMoneda } from '@/lib/perfil';
 import { mensajes } from '@/mensajes/es';
 
-export function FormularioPerfil() {
+const ISO = /^[A-Z]{3}$/;
+
+export function FormularioPerfil({
+  monedaInicial,
+  zonaInicial,
+}: {
+  monedaInicial?: string;
+  zonaInicial?: string;
+} = {}) {
   const router = useRouter();
-  const [moneda, setMoneda] = useState('PEN');
-  const [otra, setOtra] = useState('');
+  const auto = monedaInicial !== undefined && ISO.test(monedaInicial);
+  const enLista = monedaInicial !== undefined && (MONEDAS as readonly string[]).includes(monedaInicial);
+  const [moneda, setMoneda] = useState(auto ? (enLista ? monedaInicial : OTRA) : 'PEN');
+  const [otra, setOtra] = useState(auto && !enLista ? monedaInicial : '');
+  const [preparando, setPreparando] = useState(auto);
+  const intentado = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    if (!auto || intentado.current) return;
+    intentado.current = true;
+    let activo = true;
+    crearPerfil(monedaInicial, zonaInicial)
+      .then(() => {
+        if (!activo) return;
+        router.push('/');
+        router.refresh();
+      })
+      .catch(() => {
+        if (!activo) return;
+        setError(mensajes.errores.generico);
+        setPreparando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [auto, monedaInicial, zonaInicial, router]);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
@@ -28,6 +60,14 @@ export function FormularioPerfil() {
       setError(mensajes.errores.generico);
       setEnviando(false);
     }
+  }
+
+  if (preparando) {
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        {mensajes.perfil.preparando}
+      </p>
+    );
   }
 
   return (

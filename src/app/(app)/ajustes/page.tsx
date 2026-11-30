@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CambiarContrasena } from '@/componentes/cambiar-contrasena';
 import { FormularioAjustes } from '@/componentes/formulario-ajustes';
 import { crearClienteApi } from '@/lib/api/cliente';
 import { crearClienteSupabaseServidor } from '@/lib/supabase/servidor';
@@ -13,6 +14,7 @@ export default async function Ajustes() {
   const { data: perfil } = await crearClienteApi(async () => token).GET('/perfil');
   if (!perfil) throw new Error('sin perfil');
   return (
+    <div className="grid gap-6">
     <Card>
       <CardHeader>
         <CardTitle>{mensajes.ajustes.titulo}</CardTitle>
@@ -21,5 +23,14 @@ export default async function Ajustes() {
         <FormularioAjustes moneda={perfil.moneda} zonaHoraria={perfil.zonaHoraria} />
       </CardContent>
     </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>{mensajes.ajustes.cambiarContrasena}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <CambiarContrasena />
+      </CardContent>
+    </Card>
+    </div>
   );
 }

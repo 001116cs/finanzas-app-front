@@ -51,7 +51,7 @@ Orden: Supabase, Railway (back), Vercel (front) y, al final, volver a Railway pa
 ### a) Supabase
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. Authentication → Sign In / Providers → Email: desactiva **Confirm email**.
+2. Authentication → Sign In / Providers → Email: deja **Confirm email** desactivado hasta configurar el correo (sección f).
 3. Project Settings → JWT Keys: el proyecto debe usar claves de firma asimétricas (ES256/RS256); el secreto HS256 heredado no valida en el back.
 4. Project Settings → API: copia el **Project URL** y la **anon key** (para el front).
 5. Connect → Connection string → **Session pooler** (puerto 5432): copia la cadena Postgres (reemplaza la contraseña) para `DATABASE_URL` del back. Funciona desde hosts IPv4 como Railway y admite sentencias preparadas y migraciones. No uses el Transaction pooler (puerto 6543): no soporta sentencias preparadas y este back las usa.
@@ -90,3 +90,40 @@ Abre la URL de Vercel en el móvil:
 - [ ] Cambiar a "mes anterior".
 - [ ] Eliminar una categoría con movimientos usando "mover".
 - [ ] Comprobar en Supabase (Table Editor) que los datos están guardados.
+
+### f) Emails: verificación de cuenta y recuperación de contraseña
+
+La app envía dos emails a través de Supabase Auth: el de **confirmación de cuenta** al registrarse y el de **recuperar contraseña**. Supabase necesita un SMTP propio para enviar a cualquier usuario (su servicio por defecto sólo entrega a los miembros del proyecto y con pocos envíos por hora).
+
+**Orden importante:** despliega primero el front con estos cambios y después activa la confirmación (paso 5). El front funciona con la confirmación activada o desactivada.
+
+1. **Contraseña de aplicación de Gmail** (requiere la verificación en dos pasos activada en tu cuenta de Google): Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones → crea una llamada "finanzas-app" y copia los 16 caracteres. No la pegues en ningún archivo del repositorio.
+2. **SMTP en Supabase**: Authentication → Emails → SMTP Settings → *Enable Custom SMTP*:
+   - Sender email: tu Gmail · Sender name: `Finanzas`
+   - Host: `smtp.gmail.com` · Port: `465`
+   - Username: tu Gmail · Password: la contraseña de aplicación
+   - Gmail permite unos 500 envíos al día; para algo más serio, usa un servicio transaccional (Brevo, Resend) con dominio propio.
+3. **URLs**: Authentication → URL Configuration:
+   - Site URL: la URL de Vercel (ej. `https://finanzas-app-front.vercel.app`).
+   - Redirect URLs: añade `https://finanzas-app-front.vercel.app/auth/confirmar` y, para desarrollo, `http://localhost:3000/auth/confirmar`.
+4. **Plantillas**: Authentication → Emails → Templates. Los enlaces deben llevar a `/auth/confirmar` con `token_hash` (la app verifica el enlace en el servidor).
+   - **Confirm signup** — Asunto: `Confirma tu cuenta de Finanzas`
+     ```html
+     <h2>Confirma tu cuenta</h2>
+     <p>Hola, gracias por registrarte en Finanzas.</p>
+     <p><a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=email&next=/">Confirmar mi cuenta</a></p>
+     <p>Si no creaste esta cuenta, ignora este correo.</p>
+     ```
+   - **Reset Password** — Asunto: `Cambia tu contraseña de Finanzas`
+     ```html
+     <h2>Cambia tu contraseña</h2>
+     <p>Recibimos una solicitud para cambiar la contraseña de tu cuenta.</p>
+     <p><a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/nueva-contrasena">Elegir una contraseña nueva</a></p>
+     <p>Si no lo pediste, ignora este correo: tu contraseña no cambia.</p>
+     ```
+5. **Activa la confirmación**: Authentication → Sign In / Providers → Email → activa **Confirm email**. Las cuentas que ya existían siguen funcionando (ya figuran como confirmadas).
+6. **Prueba**:
+   - [ ] Registrarse con un email real → aparece "Revisa tu correo" → el enlace del email lleva al dashboard con la moneda elegida.
+   - [ ] Intentar entrar antes de confirmar → aviso y botón "Reenviar".
+   - [ ] "¿Olvidaste tu contraseña?" → email → elegir una nueva → entrar con ella.
+   - [ ] Ajustes → "Cambiar contraseña".

@@ -15,14 +15,24 @@ export function resolverMoneda(seleccion: string, otra: string): string | null {
   return /^[A-Z]{3}$/.test(codigo) ? codigo : null;
 }
 
-export async function crearPerfil(moneda: string): Promise<void> {
+function zonaValida(zona: string | undefined): zona is string {
+  if (!zona) return false;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zona });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function crearPerfil(moneda: string, zona?: string): Promise<void> {
   const supabase = crearClienteSupabase();
   const api = crearClienteApi(async () => {
     const { data } = await supabase.auth.getSession();
     return data.session?.access_token ?? null;
   });
   await api.POST('/perfil', {
-    body: { moneda, zonaHoraria: zonaDelNavegador() },
+    body: { moneda, zonaHoraria: zonaValida(zona) ? zona : zonaDelNavegador() },
   });
 }
 
