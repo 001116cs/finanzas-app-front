@@ -260,6 +260,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/asistente/mensajes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AsistenteController_getMensajes"];
+        put?: never;
+        post?: never;
+        delete: operations["AsistenteController_deleteMensajes"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/asistente/preguntas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AsistenteController_postPregunta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -465,6 +497,12 @@ export interface components {
             /** @description Máximo de boletas por mes */
             limite: number;
         };
+        PreguntasUsoRespuesta: {
+            /** @description Preguntas al asistente este mes */
+            usadas: number;
+            /** @description Máximo de preguntas por mes */
+            limite: number;
+        };
         IntentosFallidosUsoRespuesta: {
             /** @description Intentos fallidos este mes */
             usados: number;
@@ -478,6 +516,7 @@ export interface components {
              */
             mes: string;
             boletas: components["schemas"]["BoletasUsoRespuesta"];
+            preguntas: components["schemas"]["PreguntasUsoRespuesta"];
             intentosFallidos: components["schemas"]["IntentosFallidosUsoRespuesta"];
             /** @description true si se agotó el tope global mensual de IA */
             globalAgotado: boolean;
@@ -571,6 +610,23 @@ export interface components {
             monto: string;
             /** Format: uuid */
             categoriaId: string | null;
+        };
+        MensajeRespuesta: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            rol: "user" | "assistant";
+            contenido: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PreguntaDto: {
+            /** @example ¿Cuánto gasté en comida este mes? */
+            pregunta: string;
+        };
+        RespuestaPregunta: {
+            pregunta: components["schemas"]["MensajeRespuesta"];
+            respuesta: components["schemas"]["MensajeRespuesta"];
         };
     };
     responses: never;
@@ -1841,6 +1897,136 @@ export interface operations {
             };
             /** @description PERFIL_REQUERIDO (en escanear también LIMITE_BOLETAS, LIMITE_INTENTOS_FALLIDOS o LIMITE_GLOBAL_IA) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+        };
+    };
+    AsistenteController_getMensajes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Últimos 100 mensajes de la conversación, en orden cronológico */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MensajeRespuesta"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description PERFIL_REQUERIDO (en preguntas también LIMITE_PREGUNTAS o LIMITE_GLOBAL_IA) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+        };
+    };
+    AsistenteController_deleteMensajes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conversación borrada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description PERFIL_REQUERIDO (en preguntas también LIMITE_PREGUNTAS o LIMITE_GLOBAL_IA) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+        };
+    };
+    AsistenteController_postPregunta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreguntaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaPregunta"];
+                };
+            };
+            /** @description PREGUNTA_INVALIDA (vacía o de más de 1000 caracteres) o VALIDACION (cuerpo mal formado) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description PERFIL_REQUERIDO (en preguntas también LIMITE_PREGUNTAS o LIMITE_GLOBAL_IA) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorRespuesta"];
+                };
+            };
+            /** @description IA_NO_DISPONIBLE; no se guarda nada ni se consume cupo */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

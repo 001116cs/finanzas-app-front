@@ -23,6 +23,10 @@ describe('NavegacionApp', () => {
       'href',
       '/boletas',
     );
+    expect(screen.getByRole('link', { name: mensajes.navegacion.asistente })).toHaveAttribute(
+      'href',
+      '/asistente',
+    );
     expect(screen.getByRole('link', { name: mensajes.navegacion.ajustes })).toHaveAttribute(
       'href',
       '/ajustes',
@@ -38,6 +42,7 @@ describe('NavegacionApp', () => {
       mensajes.navegacion.categorias,
       mensajes.navegacion.importar,
       mensajes.navegacion.boletas,
+      mensajes.navegacion.asistente,
       mensajes.navegacion.ajustes,
     ]);
     expect(screen.getByRole('navigation').className).toContain('overflow-x-auto');

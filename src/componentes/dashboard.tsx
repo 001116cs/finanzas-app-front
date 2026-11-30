@@ -9,6 +9,7 @@ import { periodoAQuery, periodoDesdeQuery, type Periodo } from '@/lib/periodos';
 import { construirQuery, tipoDesdeQuery, type TipoVista } from '@/lib/tipo-vista';
 import { useCategorias, useDatosPeriodo } from '@/lib/usar-datos-periodo';
 import { mensajes } from '@/mensajes/es';
+import { ChatFlotante } from './asistente/chat-flotante';
 import { BotonNuevo, PanelMovimiento } from './boton-nuevo';
 import { DesgloseCategorias } from './desglose-categorias';
 import { ListaMovimientos } from './lista-movimientos';
@@ -77,6 +78,7 @@ export function Dashboard() {
           />
         </>
       )}
+      <ChatFlotante />
       <BotonNuevo categorias={categorias} tipoInicial={tipo} onGuardado={refrescar} />
       <PanelMovimiento
         abierto={editando !== null}

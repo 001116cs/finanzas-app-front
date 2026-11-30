@@ -10,6 +10,7 @@ const ENLACES = [
   { href: '/categorias', texto: mensajes.navegacion.categorias },
   { href: '/importar', texto: mensajes.navegacion.importar },
   { href: '/boletas', texto: mensajes.navegacion.boletas },
+  { href: '/asistente', texto: mensajes.navegacion.asistente },
   { href: '/ajustes', texto: mensajes.navegacion.ajustes },
 ];
 
