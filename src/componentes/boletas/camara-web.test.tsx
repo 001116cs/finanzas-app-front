@@ -46,7 +46,10 @@ describe('CamaraWeb', () => {
     expect(screen.getByRole('status')).toHaveTextContent(c.iniciando);
     expect(await screen.findByRole('button', { name: c.capturar })).toBeEnabled();
     expect(abrir).toHaveBeenCalledTimes(1);
-    expect((screen.getByLabelText(c.video) as HTMLVideoElement).srcObject).toBe(stream);
+    // El efecto que conecta la cámara al <video> corre tras pintar: se espera a que termine.
+    await waitFor(() =>
+      expect((screen.getByLabelText(c.video) as HTMLVideoElement).srcObject).toBe(stream),
+    );
   });
 
   it('capturar muestra la foto; "Repetir" vuelve al directo y "Usar foto" la entrega y apaga la cámara', async () => {
